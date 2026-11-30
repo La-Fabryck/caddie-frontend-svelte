@@ -33,7 +33,7 @@
 - DX / quality
     - [x] Lefthook (oxfmt + eslint on staged files + typecheck).
     - [x] Superforms 3 / SvelteKit 3. formsnap 2.1.0 peers superforms ^2.19 and ^3, so no peer override.
-    - Reinstall every shadcn-svelte component from the registry (overwrite `src/lib/components/ui` with the CLI, don't hand-edit).
+    - [x] Reinstall every shadcn-svelte component from the registry (overwrite `src/lib/components/ui` with the CLI, don't hand-edit).
 - UI styling
     - Improve overall layout and visual hierarchy.
     - Refine Tailwind styling for consistent spacing and typography.
