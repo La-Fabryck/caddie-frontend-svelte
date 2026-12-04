@@ -53,70 +53,61 @@
 	}
 </script>
 
-{#await data.list}
-	<Spinner class="size-20" />
-{:then listResult}
-	{#if listResult.data == null}
-		<p>Not found</p>
-	{:else}
-		{@const list = listResult.data}
-		<div class="mx-auto my-5 max-w-2xl lg:mx-0">
-			<h2 class="text-4xl font-semibold tracking-tight sm:text-5xl">Partager la liste</h2>
-			<p class="mt-2 text-muted-foreground">{list.title}</p>
-		</div>
+<div class="mx-auto my-5 max-w-2xl lg:mx-0">
+	<h2 class="text-4xl font-semibold tracking-tight sm:text-5xl">Partager la liste</h2>
+	<p class="mt-2 text-muted-foreground">{data.list.title}</p>
+</div>
 
-		{#if shareLink == null}
-			<div class="space-y-4">
-				<p>Crée un lien pour inviter quelqu’un à rejoindre cette liste.</p>
-				{#if errorMessage != null}
-					<p class="text-destructive" role="alert">{errorMessage}</p>
-				{/if}
-				<Button
-					class="font-semibold"
-					disabled={creating}
-					onclick={() => {
-						void createShareLink(list.id);
-					}}
-				>
-					{#if creating}
-						<Spinner class="size-4" /> Attendez
-					{:else}
-						Créer un lien
-					{/if}
-				</Button>
-			</div>
-		{:else}
-			<div class="space-y-4">
-				<p>Partage ce lien avec la personne à inviter :</p>
-				<code class="block rounded-md bg-surface0 p-3 text-sm break-all">{joinUrl}</code>
-				{#if errorMessage != null}
-					<p class="text-destructive" role="alert">{errorMessage}</p>
-				{/if}
-				<div class="flex flex-wrap gap-3">
-					<Button
-						class="font-semibold"
-						onclick={() => {
-							void copyJoinUrl();
-						}}
-					>
-						{copied ? 'Copié !' : 'Copier le lien'}
-					</Button>
-					<Button
-						variant="outline"
-						class="font-semibold"
-						disabled={creating}
-						onclick={() => {
-							void createShareLink(list.id);
-						}}
-					>
-						{#if creating}
-							<Spinner class="size-4" /> Attendez
-						{:else}
-							Créer un nouveau lien
-						{/if}
-					</Button>
-				</div>
-			</div>
+{#if shareLink == null}
+	<div class="space-y-4">
+		<p>Crée un lien pour inviter quelqu’un à rejoindre cette liste.</p>
+		{#if errorMessage != null}
+			<p class="text-destructive" role="alert">{errorMessage}</p>
 		{/if}
-	{/if}
-{/await}
+		<Button
+			class="font-semibold"
+			disabled={creating}
+			onclick={() => {
+				void createShareLink(data.list.id);
+			}}
+		>
+			{#if creating}
+				<Spinner class="size-4" /> Attendez
+			{:else}
+				Créer un lien
+			{/if}
+		</Button>
+	</div>
+{:else}
+	<div class="space-y-4">
+		<p>Partage ce lien avec la personne à inviter :</p>
+		<code class="block rounded-md bg-surface0 p-3 text-sm break-all">{joinUrl}</code>
+		{#if errorMessage != null}
+			<p class="text-destructive" role="alert">{errorMessage}</p>
+		{/if}
+		<div class="flex flex-wrap gap-3">
+			<Button
+				class="font-semibold"
+				onclick={() => {
+					void copyJoinUrl();
+				}}
+			>
+				{copied ? 'Copié !' : 'Copier le lien'}
+			</Button>
+			<Button
+				variant="outline"
+				class="font-semibold"
+				disabled={creating}
+				onclick={() => {
+					void createShareLink(data.list.id);
+				}}
+			>
+				{#if creating}
+					<Spinner class="size-4" /> Attendez
+				{:else}
+					Créer un nouveau lien
+				{/if}
+			</Button>
+		</div>
+	</div>
+{/if}

@@ -14,7 +14,7 @@
 	import { buildApiUrl } from '#lib/helpers/url.js';
 	import { listErrorMessages } from '#lib/messages/list.js';
 	import type { List } from '#lib/response/list.js';
-	import { goto, refreshAll } from '$app/navigation';
+	import { goto, invalidate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { superForm } from 'sveltekit-superforms';
@@ -44,7 +44,7 @@
 		submitting = false;
 
 		if (result.error == null && result.data != null) {
-			await refreshAll();
+			await Promise.all([invalidate(`app:list:${list.id}`), invalidate('app:lists')]);
 			goto(resolve(`list/${list.id}`), { replace: true });
 		} else if (result.error != null) {
 			const formErrors = backendErrorsToFormErrors(result.error, listErrorMessages);

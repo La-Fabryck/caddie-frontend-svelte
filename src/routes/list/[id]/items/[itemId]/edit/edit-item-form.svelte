@@ -14,17 +14,18 @@
 	import { backendErrorsToFormErrors } from '#lib/helpers/form-errors.js';
 	import { buildApiUrl } from '#lib/helpers/url.js';
 	import { itemErrorMessages } from '#lib/messages/item.js';
+	import type { ItemType } from '#lib/response/item-type.js';
 	import type { Item } from '#lib/response/item.js';
-	import { goto, refreshAll } from '$app/navigation';
+	import { goto, invalidate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { superForm } from 'sveltekit-superforms';
 	import ItemTypeCombobox from '../../item-type-combobox.svelte';
 
 	type EditItemFormData = Pick<Item, 'name' | 'isInCart' | 'quantity' | 'itemTypeId'>;
-	type Props = { item: Item };
+	type Props = { item: Item; itemTypes: ItemType[] };
 
-	let { item }: Props = $props();
+	let { item, itemTypes }: Props = $props();
 
 	/** Closure over item so Svelte tracks it; superForm calls this to get initial data. */
 	const getInitialFormState = () =>
@@ -52,7 +53,7 @@
 		submitting = false;
 
 		if (result.error == null && result.data != null) {
-			await refreshAll();
+			await invalidate(`app:list-items:${item.listId}`);
 			goto(resolve(`list/${item.listId}`), { replace: true });
 		} else if (result.error != null) {
 			const formErrors = backendErrorsToFormErrors(result.error, itemErrorMessages);
@@ -107,7 +108,7 @@
 			<FormControl>
 				{#snippet children(_)}
 					<FormLabel>Type</FormLabel>
-					<ItemTypeCombobox bind:selectedItemTypeId={$formData.itemTypeId} />
+					<ItemTypeCombobox {itemTypes} bind:selectedItemTypeId={$formData.itemTypeId} />
 				{/snippet}
 			</FormControl>
 			<FormDescription>Optionnel: choisis ou crée un type d'article.</FormDescription>

@@ -4,13 +4,13 @@
 
 	type Props = {
 		listId: string;
-		items: unknown[] | null;
+		items: unknown[];
 	};
 
 	let { listId, items }: Props = $props();
 
 	$effect(() => {
-		if (items?.length === 0) {
+		if (items.length === 0) {
 			goto(resolve(`list/${listId}/items/add`));
 		}
 	});

@@ -12,6 +12,7 @@ type HTTPMethods =
 type GetConfig = {
 	fetch: typeof global.fetch;
 	url: URL | string;
+	signal?: AbortSignal;
 };
 
 type MutateConfig = GetConfig & {
@@ -31,11 +32,21 @@ const NON_REFRESHABLE_PATHS = new Set([
 
 let refreshPromise: Promise<void> | null = null;
 
+/** True when a fetch was cancelled via AbortSignal. */
+export function isAbortError(error: unknown): boolean {
+	return error instanceof Error && error.name === 'AbortError';
+}
+
 /**
- * Builds a Request with JSON Accept and optional body.
- * Mirrors prepareRequest from caddie-frontend-preact/src/hooks/use-fetch.ts (no cache/signals).
+ * Builds a Request with JSON Accept and optional body/signal.
+ * Mirrors prepareRequest from caddie-frontend-preact/src/hooks/use-fetch.ts.
  */
-function prepareRequest(url: URL | string, method: HTTPMethods = 'GET', body?: unknown): Request {
+function prepareRequest(
+	url: URL | string,
+	method: HTTPMethods = 'GET',
+	body?: unknown,
+	signal?: AbortSignal,
+): Request {
 	const headers = new Headers({
 		Accept: 'application/json',
 		'Content-Type': 'application/json',
@@ -49,6 +60,7 @@ function prepareRequest(url: URL | string, method: HTTPMethods = 'GET', body?: u
 		method,
 		headers,
 		body: body != null ? JSON.stringify(body) : null,
+		signal,
 	});
 }
 
@@ -130,8 +142,12 @@ async function extractContent<T>(response: Response): Promise<T | null> {
 export async function fetchData<TResponse = unknown, TError = unknown>({
 	fetch: fetchInstance,
 	url,
+	signal,
 }: GetConfig) {
-	const response = await requestWithSingleFlightRefresh(fetchInstance, prepareRequest(url));
+	const response = await requestWithSingleFlightRefresh(
+		fetchInstance,
+		prepareRequest(url, 'GET', undefined, signal),
+	);
 
 	if (response.ok) {
 		return {
@@ -153,10 +169,11 @@ export async function mutateData<TResponse = unknown, TError = unknown>({
 	url,
 	method,
 	body,
+	signal,
 }: MutateConfig) {
 	const response = await requestWithSingleFlightRefresh(
 		fetchInstance,
-		prepareRequest(url, method, body),
+		prepareRequest(url, method, body, signal),
 	);
 
 	if (response.ok) {
@@ -180,10 +197,11 @@ export async function mutateData<TResponse = unknown, TError = unknown>({
 export async function deleteData<TResponse = unknown, TError = unknown>({
 	fetch: fetchInstance,
 	url,
+	signal,
 }: GetConfig) {
 	const response = await requestWithSingleFlightRefresh(
 		fetchInstance,
-		prepareRequest(url, 'DELETE'),
+		prepareRequest(url, 'DELETE', undefined, signal),
 	);
 
 	if (response.ok) {

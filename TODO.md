@@ -3,9 +3,9 @@
 ## v1 - UX polish and feature completeness (SvelteKit)
 
 - Data fetching / loading state
-    - Use cancellable requests (`AbortController`) for route changes and rapid interactions.
-    - Standardize loading/error/empty states across pages.
-    - Prefer SvelteKit `load` + invalidation patterns over ad-hoc client refetches.
+    - [x] Use cancellable requests (`AbortController`) for route changes and rapid interactions.
+    - [x] Standardize loading/error/empty states across pages.
+    - [x] Prefer SvelteKit `load` + invalidation patterns over ad-hoc client refetches.
 - Lists
     - [x] Edit
     - [x] Remove

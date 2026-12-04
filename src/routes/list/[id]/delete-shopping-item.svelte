@@ -5,7 +5,7 @@
 	import { page } from '$app/state';
 	import ItemCheckbox from './item-checkbox.svelte';
 
-	export type ItemToDeleteTuple = [string, () => Promise<void>];
+	export type ItemToDeleteTuple = [string, (signal?: AbortSignal) => Promise<boolean>];
 
 	type Props = {
 		item: Item;
@@ -15,9 +15,10 @@
 
 	let { item, itemsToDelete, onItemsToDeleteChange }: Props = $props();
 
-	async function doDelete() {
+	async function doDelete(signal?: AbortSignal) {
 		const url = buildApiUrl(page.url.origin, `list/${item.listId}/items/${item.id}`);
-		await deleteData({ fetch, url: url.toString() });
+		const result = await deleteData({ fetch, url: url.toString(), signal });
+		return result.error == null;
 	}
 
 	const isChecked = $derived(itemsToDelete.some(([id]) => id === item.id));

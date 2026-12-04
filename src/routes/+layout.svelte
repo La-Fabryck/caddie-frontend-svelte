@@ -6,11 +6,12 @@
 		NavigationMenuLink,
 		NavigationMenuList,
 		NavigationMenu,
+		Spinner,
 		navigationMenuTriggerStyle,
 	} from '#lib/components/ui/index.js';
 	import { buildLoginRedirectSearch } from '#lib/helpers/url.js';
 	import { resolve } from '$app/paths';
-	import { page } from '$app/state';
+	import { navigating, page } from '$app/state';
 
 	let { children } = $props();
 
@@ -75,6 +76,16 @@
 		</div>
 	</nav>
 </header>
+
+{#if navigating.to != null}
+	<div
+		class="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center pt-3"
+		aria-live="polite"
+		aria-busy="true"
+	>
+		<Spinner class="size-5" />
+	</div>
+{/if}
 
 <main>
 	<div class="py-5">
