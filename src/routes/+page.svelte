@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { buttonVariants } from '#lib/components/ui/index.js';
+	import { pageTitle } from '#lib/helpers/page-title.js';
 	import { resolve } from '$app/paths';
 	import { Plus } from '@lucide/svelte';
 	import type { PageProps } from './$types';
@@ -7,6 +8,10 @@
 
 	let { data }: PageProps = $props();
 </script>
+
+<svelte:head>
+	<title>{pageTitle('Mes listes')}</title>
+</svelte:head>
 
 <a
 	class={buttonVariants({ variant: 'default', size: 'lg', class: 'font-semibold' })}

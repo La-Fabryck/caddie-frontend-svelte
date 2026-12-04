@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Button } from '#lib/components/ui/index.js';
+	import { pageTitle } from '#lib/helpers/page-title.js';
 	import type { Item } from '#lib/response/item.js';
 	import { cn } from '#lib/utils.js';
 	import { invalidate } from '$app/navigation';
@@ -53,6 +54,10 @@
 		void invalidate(`app:list-items:${data.list.id}`);
 	}
 </script>
+
+<svelte:head>
+	<title>{pageTitle(data.list.title)}</title>
+</svelte:head>
 
 <RedirectWhenEmpty listId={data.list.id} items={data.items} />
 <ToggleActionGroup {action} onActionChange={(newAction) => (action = newAction)} />

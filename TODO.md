@@ -28,8 +28,8 @@
     - [x] Preserve intended destination: redirect to login, then back to requested page.
     - Implement robust logout (clear local state and invalidate cached data).
 - Browser/page polish
-    - Set dynamic page title per route.
-    - Add website icon (favicon + app icons if needed).
+    - [x] Set dynamic page title per route.
+    - [x] Add website icon (favicon + app icons if needed).
 - DX / quality
     - [x] Lefthook (oxfmt + eslint on staged files + typecheck).
     - [x] Superforms 3 / SvelteKit 3. formsnap 2.1.0 peers superforms ^2.19 and ^3, so no peer override.

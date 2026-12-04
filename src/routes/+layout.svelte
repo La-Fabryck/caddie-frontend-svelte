@@ -1,6 +1,5 @@
 <script lang="ts">
 	import '../app.css';
-	import favicon from '#lib/assets/favicon.svg';
 	import {
 		NavigationMenuItem,
 		NavigationMenuLink,
@@ -9,6 +8,7 @@
 		Spinner,
 		navigationMenuTriggerStyle,
 	} from '#lib/components/ui/index.js';
+	import { pageTitle } from '#lib/helpers/page-title.js';
 	import { buildLoginRedirectSearch } from '#lib/helpers/url.js';
 	import { resolve } from '$app/paths';
 	import { navigating, page } from '$app/state';
@@ -19,7 +19,7 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} />
+	<title>{pageTitle()}</title>
 </svelte:head>
 
 <header class="flex justify-end bg-crust">

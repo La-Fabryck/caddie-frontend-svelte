@@ -11,6 +11,7 @@
 	} from '#lib/components/ui/index.js';
 	import { mutateData } from '#lib/fetch/index.js';
 	import { backendErrorsToFormErrors, type BackendFormErrors } from '#lib/helpers/form-errors.js';
+	import { pageTitle } from '#lib/helpers/page-title.js';
 	import { buildApiUrl } from '#lib/helpers/url.js';
 	import { itemErrorMessages } from '#lib/messages/item.js';
 	import type { Item } from '#lib/response/item.js';
@@ -58,6 +59,10 @@
 		}
 	}
 </script>
+
+<svelte:head>
+	<title>{pageTitle('Ajouter un article', data.list.title)}</title>
+</svelte:head>
 
 <h1 class="mb-8 text-center">🛒 Ajoute un nouvel article à {data.list.title} 🛒</h1>
 

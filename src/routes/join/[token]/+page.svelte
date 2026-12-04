@@ -11,6 +11,7 @@
 	} from '#lib/components/ui/index.js';
 	import { mutateData } from '#lib/fetch/index.js';
 	import { backendErrorsToFormErrors, type BackendFormErrors } from '#lib/helpers/form-errors.js';
+	import { pageTitle } from '#lib/helpers/page-title.js';
 	import { buildApiUrl } from '#lib/helpers/url.js';
 	import { subscriberErrorMessages } from '#lib/messages/subscriber.js';
 	import type { Subscriber } from '#lib/response/subscriber.js';
@@ -67,6 +68,10 @@
 		}
 	}
 </script>
+
+<svelte:head>
+	<title>{pageTitle('Rejoindre une liste')}</title>
+</svelte:head>
 
 <h1 class="mb-8 text-center">Rejoindre une liste</h1>
 

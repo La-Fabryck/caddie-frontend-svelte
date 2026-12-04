@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Button, Spinner } from '#lib/components/ui/index.js';
 	import { mutateData } from '#lib/fetch/index.js';
+	import { pageTitle } from '#lib/helpers/page-title.js';
 	import { buildApiUrl } from '#lib/helpers/url.js';
 	import { subscriberErrorMessages } from '#lib/messages/subscriber.js';
 	import type { ShareLink } from '#lib/response/share-link.js';
@@ -52,6 +53,10 @@
 		copied = true;
 	}
 </script>
+
+<svelte:head>
+	<title>{pageTitle('Partager', data.list.title)}</title>
+</svelte:head>
 
 <div class="mx-auto my-5 max-w-2xl lg:mx-0">
 	<h2 class="text-4xl font-semibold tracking-tight sm:text-5xl">Partager la liste</h2>

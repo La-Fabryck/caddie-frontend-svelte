@@ -12,6 +12,7 @@
 	} from '#lib/components/ui/index.js';
 	import { mutateData } from '#lib/fetch/index.js';
 	import { backendErrorsToFormErrors, type BackendFormErrors } from '#lib/helpers/form-errors.js';
+	import { pageTitle } from '#lib/helpers/page-title.js';
 	import { buildApiUrl, buildLoginRedirectSearch, loginReturnPath } from '#lib/helpers/url.js';
 	import { userCreationErrorMessages } from '#lib/messages/user-creation.js';
 	import type { User } from '#lib/response/user.js';
@@ -54,6 +55,10 @@
 		}
 	}
 </script>
+
+<svelte:head>
+	<title>{pageTitle('Créer un compte')}</title>
+</svelte:head>
 
 <h1 class="mb-8 text-center">Créer son compte</h1>
 <a

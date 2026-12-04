@@ -12,6 +12,7 @@
 	} from '#lib/components/ui/index.js';
 	import { mutateData } from '#lib/fetch/index.js';
 	import { backendErrorsToFormErrors, type BackendFormErrors } from '#lib/helpers/form-errors.js';
+	import { pageTitle } from '#lib/helpers/page-title.js';
 	import { buildApiUrl, buildLoginRedirectSearch, loginReturnPath } from '#lib/helpers/url.js';
 	import { loginErrorMessages } from '#lib/messages/login.js';
 	import type { User } from '#lib/response/user.js';
@@ -55,6 +56,10 @@
 		}
 	}
 </script>
+
+<svelte:head>
+	<title>{pageTitle('Connexion')}</title>
+</svelte:head>
 
 <h1 class="text-center">S'authentifier</h1>
 <a
