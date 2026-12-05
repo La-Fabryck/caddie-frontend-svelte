@@ -13,7 +13,12 @@
 	import { mutateData } from '#lib/fetch/index.js';
 	import { backendErrorsToFormErrors, type BackendFormErrors } from '#lib/helpers/form-errors.js';
 	import { pageTitle } from '#lib/helpers/page-title.js';
-	import { buildApiUrl, buildLoginRedirectSearch, loginReturnPath } from '#lib/helpers/url.js';
+	import {
+		buildApiUrl,
+		buildLoginRedirectSearch,
+		loginReturnPath,
+		loginReturnSearch,
+	} from '#lib/helpers/url.js';
 	import { userCreationErrorMessages } from '#lib/messages/user-creation.js';
 	import type { User } from '#lib/response/user.js';
 	import { goto } from '$app/navigation';
@@ -34,7 +39,8 @@
 	let submitting = $state(false);
 
 	const returnPath = $derived(loginReturnPath(page.url));
-	const loginSearch = $derived(buildLoginRedirectSearch(returnPath));
+	const returnSearch = $derived(loginReturnSearch(page.url));
+	const loginSearch = $derived(buildLoginRedirectSearch(page.url));
 
 	async function handleSubmit() {
 		submitting = true;
@@ -48,7 +54,8 @@
 		submitting = false;
 
 		if (result.error == null) {
-			goto(resolve(returnPath), { replace: true });
+			// eslint-disable-next-line svelte/no-navigation-without-resolve -- resolve(path) + search
+			void goto(`${resolve(returnPath)}${returnSearch}`, { replace: true });
 		} else {
 			const formErrors = backendErrorsToFormErrors(result.error, userCreationErrorMessages);
 			errors.set(formErrors);

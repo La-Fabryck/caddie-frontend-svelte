@@ -1,6 +1,10 @@
+import type { ReadonlyURL } from '$app/state';
 import type { Path } from '$app/types';
 
 export const LOGIN_REDIRECT_PARAM = 'redirect';
+
+/** `page.url` is ReadonlyURL; load/hooks pass a real URL. */
+type AppUrl = ReadonlyURL | URL;
 
 /**
  * Build an URL that prefixes the api route
@@ -24,49 +28,72 @@ export function buildListCollectionUrl(
 	return url;
 }
 
+type SafeRedirect = {
+	pathname: string;
+	/** Includes leading `?`, or `''`. */
+	search: string;
+};
+
 /**
- * Sanitize `?redirect=` from the URL.
- * Returns a same-app pathname, or `''` when there is nothing useful to restore
- * (missing/invalid, home `/`, or auth pages — avoids open redirects and
- * login ↔ create-account loops).
- *
- * Caveat: only the pathname is kept. Search and hash are dropped on purpose for
- * now (e.g. `/list/x?tab=1` → `/list/x`). Restore query/hash later if product needs it.
+ * Sanitize a redirect target against the current app origin.
+ * Returns pathname (+ search), or empty when missing/invalid, home `/`, auth pages,
+ * or a different origin (open-redirect guard).
  */
-function safeLoginRedirectPath(raw: string | null): string {
+function safeLoginRedirect(raw: string | null, base: AppUrl): SafeRedirect {
 	if (raw == null || raw.startsWith('//') || !raw.startsWith('/')) {
-		return '';
+		return { pathname: '', search: '' };
 	}
 
-	const pathname = raw.split(/[?#]/)[0] ?? '';
-	if (pathname === '/' || pathname === '/login' || pathname === '/create-account') {
-		return '';
-	}
+	try {
+		const parsed = new URL(raw, base.href);
+		if (parsed.origin !== base.origin) {
+			return { pathname: '', search: '' };
+		}
 
-	return pathname;
+		const { pathname, search } = parsed;
+		if (pathname === '/' || pathname === '/login' || pathname === '/create-account') {
+			return { pathname: '', search: '' };
+		}
+
+		return { pathname, search };
+	} catch {
+		return { pathname: '', search: '' };
+	}
 }
 
 /**
- * Read and sanitize `?redirect=`.
- * Returns a Kit pathname (`''` is home, no leading slash). A sanitized string
- * cannot prove membership of the route union, so the return is cast.
+ * Read and sanitize `?redirect=` pathname for `resolve()`.
+ * Returns a Kit pathname (`''` is home, no leading slash).
  */
-export function loginReturnPath(url: { searchParams: { get(name: string): string | null } }): Path {
-	const pathname = safeLoginRedirectPath(url.searchParams.get(LOGIN_REDIRECT_PARAM));
+export function loginReturnPath(pageUrl: AppUrl): Path {
+	const { pathname } = safeLoginRedirect(pageUrl.searchParams.get(LOGIN_REDIRECT_PARAM), pageUrl);
 	return (pathname.startsWith('/') ? pathname.slice(1) : pathname) as Path;
 }
 
-/** `?redirect=…` when there is a destination, otherwise `''`. Accepts a Kit pathname or a URL pathname. */
-export function buildLoginRedirectSearch(returnPath: string): string {
-	const pathname = returnPath.startsWith('/') ? returnPath : `/${returnPath}`;
-	const safe = safeLoginRedirectPath(pathname);
-	if (safe === '') {
+/** Search from `?redirect=` (including `?`), or `''`. Append after `resolve(loginReturnPath(...))`. */
+export function loginReturnSearch(pageUrl: AppUrl): string {
+	return safeLoginRedirect(pageUrl.searchParams.get(LOGIN_REDIRECT_PARAM), pageUrl).search;
+}
+
+/**
+ * `?redirect=…` when there is a destination, otherwise `''`.
+ * On `/login` or `/create-account`, forwards an existing `?redirect=` param.
+ * Elsewhere, uses the current pathname + search as the destination.
+ */
+export function buildLoginRedirectSearch(returnTo: AppUrl): string {
+	const onAuthPage = returnTo.pathname === '/login' || returnTo.pathname === '/create-account';
+	const raw = onAuthPage
+		? returnTo.searchParams.get(LOGIN_REDIRECT_PARAM)
+		: `${returnTo.pathname}${returnTo.search}`;
+
+	const { pathname, search } = safeLoginRedirect(raw, returnTo);
+	if (pathname === '') {
 		return '';
 	}
-	return `?${LOGIN_REDIRECT_PARAM}=${encodeURIComponent(safe)}`;
+	return `?${LOGIN_REDIRECT_PARAM}=${encodeURIComponent(pathname + search)}`;
 }
 
 /** Full `/login` href for SSR `redirect()` (path + optional redirect query). */
-export function buildLoginHref(returnPath: string): string {
-	return `/login${buildLoginRedirectSearch(returnPath)}`;
+export function buildLoginHref(pageUrl: AppUrl): string {
+	return `/login${buildLoginRedirectSearch(pageUrl)}`;
 }
