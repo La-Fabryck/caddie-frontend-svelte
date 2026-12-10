@@ -5,9 +5,9 @@ import { redirect } from '@sveltejs/kit';
 /** HTTP 303 See Other — client must follow with GET (right for send-to-login). */
 const SEE_OTHER_STATUS_CODE = 303;
 
-/** If any fetch result is 401, redirect to login preserving the current page path. */
+/** If any fetch result is 401, redirect to login preserving the current path + search. */
 export function redirectIfUnauthorized(results: Array<{ status: number }>, pageUrl: URL): void {
 	if (results.some((result) => result.status === UNAUTHORIZED_STATUS_CODE)) {
-		redirect(SEE_OTHER_STATUS_CODE, buildLoginHref(pageUrl.pathname));
+		redirect(SEE_OTHER_STATUS_CODE, buildLoginHref(pageUrl));
 	}
 }

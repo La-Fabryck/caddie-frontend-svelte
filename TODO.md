@@ -11,7 +11,7 @@
     - [x] Remove
         - [x] List archive flag (`isArchived`) + paginated GET /list.
     - [x] Sort by `updatedAt`
-    - Sync list detail UI state to the URL (`action`, `sortMode` on `list/[id]`): share/refresh/back; pairs with keeping search in login `?redirect=`.
+    - [x] Sync list detail UI state to the URL (`action`, `sortMode` on `list/[id]`): share/refresh/back; pairs with keeping search in login `?redirect=`.
 - Items
     - [x] Edit
     - [x] Remove
@@ -44,7 +44,7 @@
 
 - Auth (follow-ups from login redirect)
     - Remember: new authenticated `+page.server.ts` loads must call `redirectIfUnauthorized`.
-    - Restore search/hash in `?redirect=` if deep links need more than pathname.
+    - Restore hash in `?redirect=` if deep links need it (search is already preserved with list UI state).
     - Client 401 mid-session: after refresh fails, send user to `/login?redirect=…` (load-more, mutations, etc.), not only SSR loads.
     - Create-account: after signup, either auto-login or keep `?redirect=` through a forced login.
     - SPA routes without server load (e.g. `/list/create`): unauthenticated users fail in the form — add load/guard when moving off SPA-only.

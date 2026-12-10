@@ -15,7 +15,7 @@
 
 	let { children } = $props();
 
-	const loginSearch = $derived(buildLoginRedirectSearch(page.url.pathname));
+	const loginSearch = $derived(buildLoginRedirectSearch(page.url));
 </script>
 
 <svelte:head>
