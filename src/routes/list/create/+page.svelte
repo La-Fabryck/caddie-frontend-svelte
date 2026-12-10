@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PageHeader from '#lib/components/page-header.svelte';
 	import {
 		Button,
 		FormControl,
@@ -56,7 +57,7 @@
 	<title>{pageTitle('Nouvelle liste')}</title>
 </svelte:head>
 
-<h1 class="mb-8 text-center">Crée une nouvelle liste</h1>
+<PageHeader title="Crée une nouvelle liste" />
 
 <form
 	method="POST"

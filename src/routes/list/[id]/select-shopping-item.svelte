@@ -56,4 +56,4 @@
 	}
 </script>
 
-<ItemCheckbox {item} checked={isInCart} onChange={handleChange} />
+<ItemCheckbox {item} checked={isInCart} struck={isInCart} onChange={handleChange} />

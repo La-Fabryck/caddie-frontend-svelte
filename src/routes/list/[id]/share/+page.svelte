@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PageHeader from '#lib/components/page-header.svelte';
 	import { Button, Spinner } from '#lib/components/ui/index.js';
 	import { mutateData } from '#lib/fetch/index.js';
 	import { pageTitle } from '#lib/helpers/page-title.js';
@@ -6,13 +7,13 @@
 	import { subscriberErrorMessages } from '#lib/messages/subscriber.js';
 	import type { ShareLink } from '#lib/response/share-link.js';
 	import { page } from '$app/state';
+	import { toast } from 'svelte-sonner';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
 	let creating = $state(false);
 	let shareLink = $state<ShareLink | null>(null);
-	let errorMessage = $state<string | null>(null);
 	let copied = $state(false);
 
 	const joinUrl = $derived(
@@ -21,7 +22,6 @@
 
 	async function createShareLink(listId: string) {
 		creating = true;
-		errorMessage = null;
 		copied = false;
 
 		const result = await mutateData<ShareLink>({
@@ -38,10 +38,11 @@
 			return;
 		}
 
-		errorMessage =
+		toast.error(
 			result.status === 404
 				? subscriberErrorMessages.SHARE_LINK_INVALID
-				: subscriberErrorMessages.REQUEST_FAILED;
+				: subscriberErrorMessages.REQUEST_FAILED,
+		);
 	}
 
 	async function copyJoinUrl() {
@@ -58,17 +59,11 @@
 	<title>{pageTitle('Partager', data.list.title)}</title>
 </svelte:head>
 
-<div class="mx-auto my-5 max-w-2xl lg:mx-0">
-	<h2 class="text-4xl font-semibold tracking-tight sm:text-5xl">Partager la liste</h2>
-	<p class="mt-2 text-muted-foreground">{data.list.title}</p>
-</div>
+<PageHeader title="Partager la liste" description={data.list.title} />
 
 {#if shareLink == null}
 	<div class="space-y-4">
 		<p>Crée un lien pour inviter quelqu’un à rejoindre cette liste.</p>
-		{#if errorMessage != null}
-			<p class="text-destructive" role="alert">{errorMessage}</p>
-		{/if}
 		<Button
 			class="font-semibold"
 			disabled={creating}
@@ -87,9 +82,6 @@
 	<div class="space-y-4">
 		<p>Partage ce lien avec la personne à inviter :</p>
 		<code class="block rounded-md bg-surface0 p-3 text-sm break-all">{joinUrl}</code>
-		{#if errorMessage != null}
-			<p class="text-destructive" role="alert">{errorMessage}</p>
-		{/if}
 		<div class="flex flex-wrap gap-3">
 			<Button
 				class="font-semibold"

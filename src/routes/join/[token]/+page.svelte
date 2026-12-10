@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PageHeader from '#lib/components/page-header.svelte';
 	import {
 		Button,
 		FormControl,
@@ -73,7 +74,7 @@
 	<title>{pageTitle('Rejoindre une liste')}</title>
 </svelte:head>
 
-<h1 class="mb-8 text-center">Rejoindre une liste</h1>
+<PageHeader title="Rejoindre une liste" />
 
 <form
 	method="POST"

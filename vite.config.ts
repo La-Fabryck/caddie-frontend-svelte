@@ -32,6 +32,10 @@ export default defineConfig(({ mode }) => {
 				adapter: adapter(),
 			}),
 		],
+		ssr: {
+			// svelte-sonner ships .svelte files; Node cannot import those if Vite externalizes the package.
+			noExternal: ['svelte-sonner'],
+		},
 		server: {
 			host: '0.0.0.0',
 			proxy: {

@@ -1,20 +1,49 @@
-.PHONY: update update-doctor ncu-doctor-test install loc reset-dev help
+.PHONY: update update-dependencies update-lockfile doctor-test install loc reset-dev help
 
+MAKEFLAGS += --no-print-directory
+
+# ponytail: oxfmt/svelte-check/vitest lack --quiet; one status line, dump log only on failure
+STEP := sh -c 'label=$$1; shift; out=$$("$$@" 2>&1); r=$$?; if [ $$r -eq 0 ]; then echo "$$label ok"; else printf "%s\n" "$$out"; echo "$$label failed"; exit $$r; fi' --
+
+# Doctor upgrade then lockfile refresh
 update:
-	npx --yes npm-check-updates --upgrade --interactive --format group
+	@$(MAKE) update-dependencies
+	@$(MAKE) update-lockfile
 
-# Doctor: each upgrade = lint + typecheck + build (host)
-update-doctor:
-	@echo "Doctor upgrade (lint + typecheck + build gate)..."
-	npx --yes npm-check-updates --upgrade --interactive --doctor --doctorTest "make ncu-doctor-test" --format group
-	@echo "Update complete!"
+# Doctor: each upgrade = typecheck + lint + build + test (host)
+update-dependencies:
+	@echo "Doctor upgrade (typecheck + lint + build + test gate)..."
+	@npx --yes npm-check-updates --upgrade --interactive --doctor --doctorTest "make doctor-test" --format group
+
+# Refresh lockfile only (package.json ranges), doctor gate, restore lock on failure
+update-lockfile:
+	@echo "Refreshing package-lock.json (lock-only + doctor gate)..."
+	@cp package-lock.json package-lock.json.bak
+	@cp package.json package.json.bak
+	@( \
+		npm install --package-lock-only --no-fund --no-audit && \
+		npm ci --prefer-offline --no-fund --no-audit && \
+		$(MAKE) doctor-test; \
+		r=$$?; \
+		if [ $$r -eq 0 ]; then \
+			rm -f package-lock.json.bak package.json.bak; \
+			echo "update-lockfile ok"; \
+		else \
+			echo "update-lockfile failed, restoring package.json and package-lock.json"; \
+			mv package-lock.json.bak package-lock.json; \
+			mv package.json.bak package.json; \
+			npm ci --prefer-offline --no-fund --no-audit; \
+		fi; \
+		exit $$r \
+	)
 
 # Fresh eslint run: cache can hide rule/plugin regressions after upgrades
-ncu-doctor-test:
-	rm -f .eslintcache
-	npm run lint
-	npm run typecheck
-	npm run build
+doctor-test:
+	@rm -f .eslintcache
+	@$(STEP) typecheck npm run typecheck
+	@$(STEP) lint npm run lint
+	@$(STEP) build npm run build
+	@$(STEP) test npm test
 
 # Reset prod Docker stack and optional external network for prod compose.
 reset-dev:
@@ -32,8 +61,10 @@ loc:
 
 help:
 	@echo "Available targets:"
-	@echo "  update         - Update dependencies"
-	@echo "  update-doctor  - Update dependencies with lint + typecheck + build gate"
+	@echo "  update               - update-dependencies then update-lockfile"
+	@echo "  update-dependencies  - Doctor upgrade with typecheck + lint + build + test gate"
+	@echo "  update-lockfile      - Refresh lockfile only, doctor gate, restore lock on failure"
+	@echo "  doctor-test          - Single doctor gate step (typecheck/lint/build/test)"
 	@echo "  reset-dev      - Tear down prod compose, recreate network"
 	@echo "  install        - Install dependencies (npm ci)"
 	@echo "  loc            - Count lines of code"

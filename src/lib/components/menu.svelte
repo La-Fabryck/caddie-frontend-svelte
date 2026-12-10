@@ -29,11 +29,11 @@
 <DropdownMenu>
 	<DropdownMenuTrigger
 		aria-label={label}
-		class="inline-flex size-9 shrink-0 items-center justify-center rounded-md outline-none select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [&_svg]:pointer-events-none [&_svg]:shrink-0"
+		class="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md outline-none select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [&_svg]:pointer-events-none [&_svg]:shrink-0"
 	>
 		{@render children()}
 	</DropdownMenuTrigger>
-	<DropdownMenuContent>
+	<DropdownMenuContent align="end">
 		{#each items as item, index (isLinkItem(item) ? item.path : `${item.label}-${index}`)}
 			{#if isLinkItem(item)}
 				{@const href = resolve(item.path)}

@@ -1,7 +1,6 @@
 <script lang="ts">
 	import Menu from '#lib/components/menu.svelte';
 	import PageEmpty from '#lib/components/page-empty.svelte';
-	import PageError from '#lib/components/page-error.svelte';
 	import { Button, Spinner } from '#lib/components/ui/index.js';
 	import { fetchData, isAbortError, mutateData } from '#lib/fetch/index.js';
 	import { abortGate } from '#lib/helpers/abort-gate.svelte.js';
@@ -11,6 +10,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { Settings } from '@lucide/svelte';
+	import { toast } from 'svelte-sonner';
 
 	type Props = {
 		initial: PaginatedLists;
@@ -23,7 +23,6 @@
 	let total = $derived(initial.total);
 	let loadingMore = $state(false);
 	let togglingId = $state<string | null>(null);
-	let actionError = $state<string | null>(null);
 	const loadMoreAbort = abortGate();
 
 	const hasMore = $derived(lists.length < total);
@@ -34,7 +33,6 @@
 		}
 
 		loadingMore = true;
-		actionError = null;
 
 		try {
 			const result = await fetchData<PaginatedLists>({
@@ -47,7 +45,7 @@
 			});
 
 			if (result.data == null) {
-				actionError = 'Impossible de charger plus de listes.';
+				toast.error('Impossible de charger plus de listes.');
 				return;
 			}
 
@@ -57,7 +55,7 @@
 			if (isAbortError(err)) {
 				return;
 			}
-			actionError = 'Impossible de charger plus de listes.';
+			toast.error('Impossible de charger plus de listes.');
 		} finally {
 			loadingMore = false;
 		}
@@ -69,7 +67,6 @@
 		}
 
 		togglingId = list.id;
-		actionError = null;
 		const nextArchived = !list.isArchived;
 		const result = await mutateData<List>({
 			fetch,
@@ -80,7 +77,7 @@
 		togglingId = null;
 
 		if (result.data == null) {
-			actionError = "Impossible de mettre à jour l'archivage.";
+			toast.error("Impossible de mettre à jour l'archivage.");
 			return;
 		}
 
@@ -89,56 +86,46 @@
 	}
 </script>
 
-{#if actionError != null}
-	<div class="mb-4">
-		<PageError message={actionError} />
-	</div>
-{/if}
-
 {#if lists.length === 0}
 	<PageEmpty message="Créé ta première liste nondidju !" />
 {:else}
-	<ul>
+	<ul class="flex flex-col gap-3">
 		{#each lists as list (list.id)}
-			<li class="my-2 flex justify-between gap-x-6 bg-surface0 p-5 hover:bg-surface1">
-				<a href={resolve(`list/${list.id}`)} class="flex min-w-0 flex-auto gap-x-4">
+			<li
+				class="flex items-stretch overflow-hidden rounded-3xl bg-surface0 ring-1 ring-foreground/10 transition hover:ring-green/50"
+			>
+				<span
+					class="w-1.5 shrink-0 {list.isArchived ? 'bg-destructive' : 'bg-green'}"
+					aria-hidden="true"
+				></span>
+				<a
+					href={resolve(`list/${list.id}`)}
+					class="flex min-w-0 flex-auto gap-x-4 px-4 py-4"
+				>
 					<div class="min-w-0 flex-auto">
-						<p class="text-lg font-bold">{list.title}</p>
-						<p class="mt-1 truncate text-xs/5">
+						<p class="text-xl font-semibold tracking-tight">{list.title}</p>
+						<p class="mt-1 truncate text-sm text-muted-foreground">
 							Créé le <time datetime={formatDateToISO(list.createdAt)}
 								>{formatDateToLongFormat(list.createdAt)}</time
 							>
 						</p>
 					</div>
-					<div class="flex flex-col items-center sm:items-end">
-						<div class="mt-1 flex items-center gap-x-1.5">
-							<div class="hidden shrink-0 sm:flex sm:flex-col sm:items-end">
-								<p class="text-xs/5">{list.isArchived ? 'Archivée' : 'En cours'}</p>
-							</div>
-
-							<div
-								class="rounded-full p-1 {list.isArchived
-									? 'bg-destructive'
-									: 'bg-green'}"
-								aria-hidden="true"
+					<div class="flex shrink-0 flex-col items-end justify-between gap-2">
+						<p
+							class="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap {list.isArchived
+								? 'bg-destructive/15 text-destructive'
+								: 'bg-green/15 text-green'}"
+						>
+							{list.isArchived ? 'Archivée' : 'En cours'}
+						</p>
+						<p class="hidden text-xs text-muted-foreground sm:block">
+							Modifié le <time datetime={formatDateToISO(list.updatedAt)}
+								>{formatDateToLongFormat(list.updatedAt)}</time
 							>
-								<div
-									class="size-1.5 rounded-full {list.isArchived
-										? 'bg-destructive'
-										: 'bg-green'}"
-								></div>
-							</div>
-						</div>
-						<div class="mt-1 hidden shrink-0 sm:flex sm:flex-col sm:items-end">
-							<p class="text-xs/5">
-								Modifié le <time datetime={formatDateToISO(list.updatedAt)}
-									>{formatDateToLongFormat(list.updatedAt)}</time
-								>
-							</p>
-						</div>
+						</p>
 					</div>
 				</a>
-				<div class="mt-2 shrink-0">
+				<div class="flex shrink-0 items-center pr-3">
 					<Menu
 						label="Actions de la liste"
 						items={[
@@ -158,7 +145,7 @@
 							{ label: 'Supprimer', path: `list/${list.id}/delete` },
 						]}
 					>
-						<Settings size={36} />
+						<Settings size={20} />
 					</Menu>
 				</div>
 			</li>

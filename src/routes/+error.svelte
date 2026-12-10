@@ -1,5 +1,6 @@
 <script lang="ts">
 	import PageError from '#lib/components/page-error.svelte';
+	import PageHeader from '#lib/components/page-header.svelte';
 	import { pageTitle } from '#lib/helpers/page-title.js';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -11,10 +12,8 @@
 	<title>{pageTitle('Erreur')}</title>
 </svelte:head>
 
-<div class="mx-auto my-5 max-w-2xl space-y-4">
-	<h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">{page.status}</h1>
-	<PageError {message} />
-	<p>
-		<a href={resolve('')} class="underline">Retour aux listes</a>
-	</p>
-</div>
+<PageHeader title={String(page.status)} />
+<PageError {message} />
+<p class="mt-4">
+	<a href={resolve('')} class="text-sm underline underline-offset-4">Retour aux listes</a>
+</p>

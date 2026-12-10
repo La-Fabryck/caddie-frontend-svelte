@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PageHeader from '#lib/components/page-header.svelte';
 	import { buttonVariants } from '#lib/components/ui/index.js';
 	import { pageTitle } from '#lib/helpers/page-title.js';
 	import { resolve } from '$app/paths';
@@ -13,13 +14,17 @@
 	<title>{pageTitle('Mes listes')}</title>
 </svelte:head>
 
-<a
-	class={buttonVariants({ variant: 'default', size: 'lg', class: 'font-semibold' })}
-	href={resolve('list/create')}><Plus />Nouvelle liste</a
->
-
-<div class="mx-auto my-5 max-w-2xl lg:mx-0">
-	<h2 class="text-4xl font-semibold tracking-tight sm:text-5xl">Mes listes de courses</h2>
-</div>
+<PageHeader title="Mes listes de courses" actionsClass="w-full sm:w-auto">
+	{#snippet actions()}
+		<a
+			class={buttonVariants({
+				variant: 'default',
+				size: 'lg',
+				class: 'h-12 w-full justify-center rounded-full px-6 font-semibold shadow-[0_10px_28px_-8px_var(--color-green)] sm:w-auto',
+			})}
+			href={resolve('list/create')}><Plus />Nouvelle liste</a
+		>
+	{/snippet}
+</PageHeader>
 
 <ShoppingLists initial={data.lists} />

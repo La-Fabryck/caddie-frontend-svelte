@@ -12,47 +12,51 @@
 
 	let { action, onActionChange }: Props = $props();
 
-	const baseClass =
-		'min-w-0 flex-1 shrink-0 rounded-none shadow-none first:rounded-l-md last:rounded-r-md focus:z-10 focus-visible:z-10 border-l-0 first:border-l';
+	const baseClass = 'h-10 min-w-0 flex-1 rounded-full border-0 shadow-none';
 </script>
 
 <div
-	class="group/toggle-group flex w-full items-center rounded-md border shadow-xs"
+	class="flex w-full items-center gap-1 rounded-full bg-surface0 p-1 ring-1 ring-foreground/10"
 	role="group"
 	aria-label="Mode"
 >
 	<Button
-		variant="outline"
+		variant="ghost"
 		size="lg"
 		class={cn(
 			baseClass,
-			'border',
-			action === 'selection' && 'bg-accent text-accent-foreground',
+			action === 'selection' && 'bg-green text-background hover:bg-green/90',
 		)}
 		aria-pressed={action === 'selection'}
 		aria-label="selection"
 		onclick={() => onActionChange('selection')}
 	>
 		<SquareCheckBig />
+		Cocher
 	</Button>
 	<Button
-		variant="outline"
+		variant="ghost"
 		size="lg"
-		class={cn(baseClass, action === 'edition' && 'bg-accent text-accent-foreground')}
+		class={cn(baseClass, action === 'edition' && 'bg-green text-background hover:bg-green/90')}
 		aria-pressed={action === 'edition'}
 		aria-label="edition"
 		onclick={() => onActionChange('edition')}
 	>
 		<SquarePen />
+		Éditer
 	</Button>
 	<Button
-		variant="outline"
+		variant="ghost"
 		size="lg"
-		class={cn(baseClass, action === 'deletion' && 'bg-accent text-accent-foreground')}
+		class={cn(
+			baseClass,
+			action === 'deletion' && 'bg-destructive text-background hover:bg-destructive/90',
+		)}
 		aria-pressed={action === 'deletion'}
 		aria-label="deletion"
 		onclick={() => onActionChange('deletion')}
 	>
 		<Trash />
+		Retirer
 	</Button>
 </div>

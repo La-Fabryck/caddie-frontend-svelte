@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PageHeader from '#lib/components/page-header.svelte';
 	import {
 		Button,
 		buttonVariants,
@@ -67,9 +68,12 @@
 	<title>{pageTitle('Créer un compte')}</title>
 </svelte:head>
 
-<h1 class="mb-8 text-center">Créer son compte</h1>
+<PageHeader title="Créer son compte" />
 <a
-	class={buttonVariants({ variant: 'link', class: 'mb-8 w-full text-center' })}
+	class={buttonVariants({
+		variant: 'link',
+		class: 'mb-8 h-auto px-0 text-center whitespace-normal',
+	})}
 	href="{resolve('login')}{loginSearch}"
 >
 	Vous avez déjà un compte ? S'authentifier <SquareArrowOutUpRight />

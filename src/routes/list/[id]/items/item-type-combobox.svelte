@@ -19,6 +19,7 @@
 	import { page } from '$app/state';
 	import CheckIcon from '@lucide/svelte/icons/check';
 	import ChevronsUpDownIcon from '@lucide/svelte/icons/chevrons-up-down';
+	import { toast } from 'svelte-sonner';
 
 	type Props = {
 		itemTypes: ItemType[];
@@ -31,7 +32,6 @@
 
 	let itemTypes = $derived([...initialItemTypes]);
 	let creating = $state(false);
-	let error = $state<string | null>(null);
 	let open = $state(false);
 	let searchValue = $state('');
 	const createAbort = abortGate();
@@ -66,7 +66,6 @@
 		if (!canCreate) return;
 
 		creating = true;
-		error = null;
 
 		const label = searchValue.trim();
 		const url = buildApiUrl(page.url.origin, 'item-types');
@@ -89,12 +88,14 @@
 				return;
 			}
 
-			error = messageFromBackend(result.error) ?? "Impossible de creer ce type d'article.";
+			toast.error(
+				messageFromBackend(result.error) ?? "Impossible de creer ce type d'article.",
+			);
 		} catch (err) {
 			if (isAbortError(err)) {
 				return;
 			}
-			error = "Impossible de creer ce type d'article.";
+			toast.error("Impossible de creer ce type d'article.");
 		} finally {
 			creating = false;
 		}
@@ -179,8 +180,4 @@
 			</Command>
 		</PopoverContent>
 	</Popover>
-
-	{#if error != null}
-		<p class="text-sm text-destructive">{error}</p>
-	{/if}
 </div>

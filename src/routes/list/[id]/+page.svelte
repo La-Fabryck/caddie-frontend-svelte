@@ -108,47 +108,43 @@
 </svelte:head>
 
 <RedirectWhenEmpty listId={data.list.id} items={data.items} />
+<ShoppingListHeader list={data.list} />
 <ToggleActionGroup
 	{action}
 	onActionChange={(newAction) => {
 		setListUiState({ action: newAction });
 	}}
 />
-<div
-	class="my-3 flex w-full items-center rounded-md border shadow-xs"
-	role="group"
-	aria-label="Sort mode"
->
+<div class="my-4 flex gap-2" role="group" aria-label="Sort mode">
 	<Button
-		variant="outline"
+		variant="ghost"
 		size="sm"
 		class={cn(
-			'min-h-11 min-w-0 flex-1 rounded-none rounded-l-md border-l',
-			sortMode === 'default' && 'bg-accent text-accent-foreground',
+			'rounded-full',
+			sortMode === 'default' && 'bg-surface1 text-foreground hover:bg-surface1',
 		)}
 		aria-pressed={sortMode === 'default'}
 		onclick={() => {
 			setListUiState({ sortMode: 'default' });
 		}}
 	>
-		Default
+		Liste
 	</Button>
 	<Button
-		variant="outline"
+		variant="ghost"
 		size="sm"
 		class={cn(
-			'min-h-11 min-w-0 flex-1 rounded-none rounded-r-md border-l-0',
-			sortMode === 'type' && 'bg-accent text-accent-foreground',
+			'rounded-full',
+			sortMode === 'type' && 'bg-surface1 text-foreground hover:bg-surface1',
 		)}
 		aria-pressed={sortMode === 'type'}
 		onclick={() => {
 			setListUiState({ sortMode: 'type' });
 		}}
 	>
-		Type
+		Par type
 	</Button>
 </div>
-<ShoppingListHeader list={data.list} />
 <ShoppingListContent
 	{action}
 	listId={data.list.id}

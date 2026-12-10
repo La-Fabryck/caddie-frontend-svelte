@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Menu from '#lib/components/menu.svelte';
+	import PageHeader from '#lib/components/page-header.svelte';
 	import type { List } from '#lib/response/list.js';
 	import { Settings } from '@lucide/svelte';
 
@@ -8,19 +9,17 @@
 	let { list }: ShoppingListHeaderProps = $props();
 </script>
 
-<div class="my-5 w-full">
-	<div class="flex w-full items-center gap-x-3">
-		<h2 class="min-w-0 flex-1 text-4xl font-semibold tracking-tight sm:text-5xl">
-			{list.title || 'Ma liste'}
-		</h2>
+<PageHeader title={list.title || 'Ma liste'}>
+	{#snippet marker()}
 		<span
-			class="mt-1 size-2.5 shrink-0 rounded-full {list.isArchived
-				? 'bg-destructive'
-				: 'bg-green'}"
-			role="img"
-			aria-label={list.isArchived ? 'Liste archivée' : 'Liste en cours'}
-			title={list.isArchived ? 'Archivée' : 'En cours'}
-		></span>
+			class="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap {list.isArchived
+				? 'bg-destructive/15 text-destructive'
+				: 'bg-green/15 text-green'}"
+		>
+			{list.isArchived ? 'Archivée' : 'En cours'}
+		</span>
+	{/snippet}
+	{#snippet actions()}
 		<Menu
 			label="Actions de la liste"
 			items={[
@@ -28,7 +27,7 @@
 				{ label: 'Quitter', path: `list/${list.id}/leave` },
 			]}
 		>
-			<Settings size={36} />
+			<Settings size={20} />
 		</Menu>
-	</div>
-</div>
+	{/snippet}
+</PageHeader>

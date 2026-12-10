@@ -35,10 +35,10 @@
     - [x] Superforms 3 / SvelteKit 3. formsnap 2.1.0 peers superforms ^2.19 and ^3, so no peer override.
     - [x] Reinstall every shadcn-svelte component from the registry (overwrite `src/lib/components/ui` with the CLI, don't hand-edit).
 - UI styling
-    - Improve overall layout and visual hierarchy.
-    - Refine Tailwind styling for consistent spacing and typography.
-    - Add proper reusable loader/skeleton states.
-    - Light toaster (shadcn-svelte sonner) for action/side-effect errors (e.g. item-type create, share revoke) so we stop inventing local error banners; keep field validation inline via `backendErrorsToFormErrors`.
+    - [x] Improve overall layout and visual hierarchy.
+    - [x] Refine Tailwind styling for consistent spacing and typography.
+    - [x] Add proper reusable loader/skeleton states.
+    - [x] Light toaster (shadcn-svelte sonner) for action/side-effect errors (e.g. item-type create, share revoke) so we stop inventing local error banners; keep field validation inline via `backendErrorsToFormErrors`.
 
 ## v2 - Improvements and real-time collaboration
 

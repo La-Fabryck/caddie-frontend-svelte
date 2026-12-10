@@ -22,6 +22,7 @@
 		"fix:oxfmt": "oxfmt --write",
 		"fix:eslint": "NODE_OPTIONS=\"--disable-warning=ESLintPoorConcurrencyWarning\" eslint --cache --cache-strategy content --concurrency 4 --max-warnings 0 --fix",
 		"typecheck": "npm run check",
+		"test:unit": "vitest",
 		"test": "npm run test:unit -- --run"
 	},
 	"devDependencies": {
@@ -45,10 +46,12 @@
 		"formsnap": "^2.1.0",
 		"globals": "^17.15.0",
 		"lefthook": "^2.3.2",
+		"mode-watcher": "^1.1.0",
 		"oxfmt": "^0.82.0",
 		"playwright": "^1.65.2",
 		"svelte": "^5.60.2",
 		"svelte-check": "^4.7.9",
+		"svelte-sonner": "^1.2.3",
 		"sveltekit-superforms": "^3.1.0",
 		"tailwind-merge": "^3.7.3",
 		"tailwind-variants": "^4.1.0",

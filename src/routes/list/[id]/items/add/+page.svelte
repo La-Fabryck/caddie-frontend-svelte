@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PageHeader from '#lib/components/page-header.svelte';
 	import {
 		Button,
 		FormControl,
@@ -64,7 +65,7 @@
 	<title>{pageTitle('Ajouter un article', data.list.title)}</title>
 </svelte:head>
 
-<h1 class="mb-8 text-center">🛒 Ajoute un nouvel article à {data.list.title} 🛒</h1>
+<PageHeader title="Ajouter un article" description={data.list.title} />
 
 <form
 	method="POST"
