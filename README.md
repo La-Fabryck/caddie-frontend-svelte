@@ -44,3 +44,9 @@ From the repo root:
 ```
 
 Prod stack: `docker/app/prod/compose.yml` (app + nginx on port 8080).
+
+## Domain language
+
+User, list, subscriber, item, item type, and share link are defined once, in the API repo: [caddie-backend-nest/docs/glossary.md](https://github.com/La-Fabryck/caddie-backend-nest/blob/master/docs/glossary.md).
+
+With both repos checked out side by side, that file is [`../caddie-backend-nest/docs/glossary.md`](../caddie-backend-nest/docs/glossary.md). The types in [`src/lib/response/`](src/lib/response) use those same names.
