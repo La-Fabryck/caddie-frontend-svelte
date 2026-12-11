@@ -1,4 +1,4 @@
-.PHONY: update update-dependencies update-lockfile doctor-test install loc reset-dev help
+.PHONY: update update-dependencies update-lockfile doctor-test test install loc reset-dev help
 
 MAKEFLAGS += --no-print-directory
 
@@ -10,7 +10,7 @@ update:
 	@$(MAKE) update-dependencies
 	@$(MAKE) update-lockfile
 
-# Doctor: each upgrade = typecheck + lint + build + test (host)
+# Doctor: each upgrade = typecheck + lint + build (host) + test (Playwright image)
 update-dependencies:
 	@echo "Doctor upgrade (typecheck + lint + build + test gate)..."
 	@npx --yes npm-check-updates --upgrade --interactive --doctor --doctorTest "make doctor-test" --format group
@@ -43,7 +43,12 @@ doctor-test:
 	@$(STEP) typecheck npm run typecheck
 	@$(STEP) lint npm run lint
 	@$(STEP) build npm run build
-	@$(STEP) test npm test
+	@$(STEP) test $(MAKE) test
+
+# Browsers and OS libraries come from the Playwright image, not the host.
+test:
+	@version=$$(node -e 'const lock=JSON.parse(require("node:fs").readFileSync("package-lock.json","utf8")); const playwright=lock.packages["node_modules/playwright"]; if(!playwright||!playwright.version){console.error("package-lock.json has no playwright version"); process.exit(1)} process.stdout.write(playwright.version)'); \
+	PLAYWRIGHT_VERSION=$$version docker compose -f docker/app/test/compose.yml run --rm test
 
 # Reset prod Docker stack and optional external network for prod compose.
 reset-dev:
@@ -51,6 +56,8 @@ reset-dev:
 	docker compose -f docker/app/prod/compose.yml down -v --rmi all --remove-orphans
 	@echo "Ensuring prod network exists..."
 	docker network create caddie_network || true
+	@echo "Stopping and removing the Playwright test container and its node_modules volume..."
+	PLAYWRIGHT_VERSION=unused docker compose -f docker/app/test/compose.yml down -v --remove-orphans
 	@echo "Dev environment reset complete. Start dev with: npm run dev"
 
 install:
@@ -65,6 +72,7 @@ help:
 	@echo "  update-dependencies  - Doctor upgrade with typecheck + lint + build + test gate"
 	@echo "  update-lockfile      - Refresh lockfile only, doctor gate, restore lock on failure"
 	@echo "  doctor-test          - Single doctor gate step (typecheck/lint/build/test)"
+	@echo "  test                 - Run behavior tests in the Playwright image"
 	@echo "  reset-dev      - Tear down prod compose, recreate network"
 	@echo "  install        - Install dependencies (npm ci)"
 	@echo "  loc            - Count lines of code"

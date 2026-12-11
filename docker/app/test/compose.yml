@@ -1,0 +1,19 @@
+# Playwright's image already has Node 26, the browsers, and their OS libraries.
+# The tag must match node_modules/playwright in package-lock.json, or Vitest
+# looks for a browser build that is not in the image. `make test` sets the tag.
+name: caddie-frontend-test
+
+services:
+    test:
+        image: mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION}-noble
+        init: true
+        ipc: host
+        user: '0:0'
+        working_dir: /work
+        volumes:
+            - ../../..:/work
+            - node_modules:/work/node_modules
+        command: ['bash', '-c', 'npm ci --no-fund --no-audit && npm test']
+
+volumes:
+    node_modules:

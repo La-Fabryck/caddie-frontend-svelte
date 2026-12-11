@@ -1,11 +1,12 @@
 # Caddie frontend (SvelteKit)
 
-SvelteKit app for Caddie. Local development runs on the host (Node + Vite); production builds use Docker under `docker/app/prod/`.
+SvelteKit app for Caddie. Local development runs on the host (Node + Vite). Tests and production builds use Docker (`docker/app/test/`, `docker/app/prod/`).
 
 ## Prerequisites
 
 - Node.js 26+ (see [`.node-version`](.node-version))
-- Optional: Docker for prod deploy or backing services on `caddie_network`
+- Make
+- Docker, for `make test` and the production stack. `npm run dev` does not need it.
 
 ## Developing
 
@@ -27,6 +28,24 @@ npm run lint     # oxfmt --check . && eslint .
 Use the [Oxc VS Code extension](https://marketplace.visualstudio.com/items?itemName=oxc.oxc-vscode) for format-on-save and [ESLint](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint) for lint fixes on save (see [`.vscode/settings.json`](.vscode/settings.json)).
 
 Git hooks ([Lefthook](https://github.com/evilmartians/lefthook), [`lefthook.yml`](lefthook.yml)): pre-commit runs **oxfmt** then **eslint** on staged files (`stage_fixed`), in parallel with **typecheck**. Hooks install via lefthook’s postinstall on `npm ci` / `npm install` (`allowScripts.lefthook`: `true`).
+
+## Tests
+
+Behavior tests run in Microsoft’s Playwright image ([`docker/app/test/compose.yml`](docker/app/test/compose.yml)). `make test` sets the image tag from the `playwright` version in `package-lock.json`. Chromium and its system libraries stay in that image.
+
+```sh
+make test
+```
+
+`make doctor-test` typechecks, lints, and builds on the host, then runs the same tests.
+
+## Dependencies
+
+```sh
+make update
+```
+
+`make update` runs `update-dependencies`, then `update-lockfile`. The first is an interactive upgrade; each candidate has to pass `make doctor-test`. The second refreshes the lockfile, runs that same gate, and restores `package.json` and `package-lock.json` if the gate fails.
 
 ## Building
 
