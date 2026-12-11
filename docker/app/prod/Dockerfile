@@ -1,5 +1,5 @@
 # Keep in sync with .node-version (strip leading v)
-ARG NODE_VERSION=26.12.1
+ARG NODE_VERSION=26.15.0
 
 # Stage 1: Build the app (SvelteKit + adapter-node)
 FROM node:${NODE_VERSION}-alpine AS builder
